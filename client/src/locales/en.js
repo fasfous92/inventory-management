@@ -6,6 +6,7 @@ export default {
     orders: 'Orders',
     finance: 'Finance',
     demandForecast: 'Demand Forecast',
+    restocking: 'Restocking',
     companyName: 'Catalyst Components',
     subtitle: 'Inventory Management System'
   },
@@ -110,6 +111,12 @@ export default {
     totalRevenue: 'Total Revenue',
     avgOrderValue: 'Avg Order Value',
     onTimeDelivery: 'On-Time Delivery',
+    submittedOrders: 'Submitted Orders',
+    noSubmittedOrders: 'No restocking orders submitted yet.',
+    submittedLoadError: 'Failed to load submitted orders',
+    leadTime: 'Lead Time',
+    itemLeadTime: 'Lead time: {count} days',
+    days: '{count} days',
     itemsCount: '{count} items',
     quantity: 'Qty',
     table: {
@@ -188,6 +195,40 @@ export default {
     }
   },
 
+  // Restocking
+  restocking: {
+    title: 'Restocking',
+    description: 'Plan a restocking order from forecasted demand growth. Global filters do not apply to this page.',
+    loadError: 'Failed to load demand forecasts',
+    budgetLabel: 'Restocking Budget',
+    summary: {
+      budget: 'Budget',
+      allocated: 'Allocated',
+      remaining: 'Remaining',
+      leadTime: 'Est. Lead Time'
+    },
+    recommendations: 'Recommended Order',
+    table: {
+      include: 'Include',
+      item: 'Item',
+      growth: 'Demand Growth',
+      quantity: 'Recommended Qty',
+      unitCost: 'Unit Cost',
+      lineCost: 'Line Cost',
+      leadTime: 'Lead Time'
+    },
+    includeItem: 'Include {name}',
+    partial: 'Partial',
+    days: '{count} days',
+    placeOrder: 'Place Order',
+    submitting: 'Submitting...',
+    orderPlaced: 'Order {orderNumber} submitted.',
+    alreadyOrdered: 'Already ordered: {count}',
+    viewOrders: 'View orders',
+    submitFailed: 'Failed to place order',
+    empty: 'No items have growing demand.'
+  },
+
   // Filters
   filters: {
     timePeriod: 'Time Period',
@@ -206,7 +247,8 @@ export default {
     backordered: 'Backordered',
     inStock: 'In Stock',
     lowStock: 'Low Stock',
-    adequate: 'Adequate'
+    adequate: 'Adequate',
+    submitted: 'Submitted'
   },
 
   // Trends

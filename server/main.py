@@ -1,5 +1,7 @@
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from datetime import datetime, timedelta
+import math
 from typing import List, Optional
 from pydantic import BaseModel
 from mock_data import inventory_items, orders, demand_forecasts, backlog_items, spending_summary, monthly_spending, category_spending, recent_transactions, purchase_orders
@@ -89,6 +91,9 @@ class DemandForecast(BaseModel):
     forecasted_demand: int
     trend: str
     period: str
+    unit_cost: float
+    lead_time_days: int
+    ordered_quantity: int = 0
 
 class BacklogItem(BaseModel):
     id: str
@@ -119,6 +124,39 @@ class CreatePurchaseOrderRequest(BaseModel):
     unit_cost: float
     expected_delivery_date: str
     notes: Optional[str] = None
+
+class RestockOrderLine(BaseModel):
+    sku: str
+    quantity: int
+
+class CreateRestockOrderRequest(BaseModel):
+    budget: float
+    items: List[RestockOrderLine]
+
+class RestockOrderItem(BaseModel):
+    sku: str
+    name: str
+    quantity: int
+    unit_cost: float
+    lead_time_days: int
+
+class RestockOrder(BaseModel):
+    id: str
+    order_number: str
+    status: str
+    order_date: str
+    items: List[RestockOrderItem]
+    total_value: float
+    lead_time_days: int
+    expected_delivery: str
+
+# Kept apart from `orders` so restocking purchases never count as customer
+# revenue in the dashboard, spending or report totals. Lost on restart.
+restock_orders: list = []
+
+def ordered_quantity(sku: str) -> int:
+    """Units of a SKU already covered by submitted restocking orders"""
+    return sum(i["quantity"] for o in restock_orders for i in o["items"] if i["sku"] == sku)
 
 # API endpoints
 @app.get("/")
@@ -163,8 +201,9 @@ def get_order(order_id: str):
 
 @app.get("/api/demand", response_model=List[DemandForecast])
 def get_demand_forecasts():
-    """Get demand forecasts"""
-    return demand_forecasts
+    """Get demand forecasts, with the quantity already submitted for restocking"""
+    # Build copies so the loaded forecast data is never mutated
+    return [{**f, "ordered_quantity": ordered_quantity(f["item_sku"])} for f in demand_forecasts]
 
 @app.get("/api/backlog", response_model=List[BacklogItem])
 def get_backlog():
@@ -303,6 +342,72 @@ def get_monthly_trends():
     result = list(months.values())
     result.sort(key=lambda x: x['month'])
     return result
+
+@app.get("/api/restocking/orders", response_model=List[RestockOrder])
+def get_restock_orders():
+    """Get submitted restocking orders, newest first"""
+    return list(reversed(restock_orders))
+
+@app.post("/api/restocking/orders", response_model=RestockOrder, status_code=201)
+def create_restock_order(request: CreateRestockOrderRequest):
+    """Submit a restocking order for items in the demand forecast"""
+    if not request.items:
+        raise HTTPException(status_code=400, detail="Order has no items")
+    # NaN compares false against any total, which would skip the budget check
+    if not math.isfinite(request.budget):
+        raise HTTPException(status_code=400, detail="Invalid budget")
+
+    forecasts = {f["item_sku"]: f for f in demand_forecasts}
+    items = []
+    seen = set()
+    for line in request.items:
+        forecast = forecasts.get(line.sku)
+        if not forecast:
+            raise HTTPException(status_code=400, detail=f"Unknown SKU: {line.sku}")
+        if line.sku in seen:
+            raise HTTPException(status_code=400, detail=f"Duplicate SKU: {line.sku}")
+        seen.add(line.sku)
+
+        # Restocking only covers demand growth not yet ordered, so items with flat,
+        # falling or already-covered demand have nothing left to order
+        growth = forecast["forecasted_demand"] - forecast["current_demand"]
+        outstanding = max(0, growth - ordered_quantity(line.sku))
+        if line.quantity < 1 or line.quantity > outstanding:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Invalid quantity for {line.sku}: {outstanding} units left to order"
+            )
+
+        # Price and lead time come from server data, never from the client
+        items.append({
+            "sku": line.sku,
+            "name": forecast["item_name"],
+            "quantity": line.quantity,
+            "unit_cost": forecast["unit_cost"],
+            "lead_time_days": forecast["lead_time_days"]
+        })
+
+    # Round to cents so float error cannot reject an exact-budget order
+    total = round(sum(i["quantity"] * i["unit_cost"] for i in items), 2)
+    if total > round(request.budget, 2):
+        raise HTTPException(status_code=400, detail="Order total exceeds budget")
+
+    # The order is complete only when its slowest item arrives
+    lead_time = max(i["lead_time_days"] for i in items)
+    now = datetime.now().replace(microsecond=0)
+    number = len(restock_orders) + 1
+    order = {
+        "id": str(number),
+        "order_number": f"RST-{number:04d}",
+        "status": "Submitted",
+        "order_date": now.isoformat(),
+        "items": items,
+        "total_value": total,
+        "lead_time_days": lead_time,
+        "expected_delivery": (now + timedelta(days=lead_time)).isoformat()
+    }
+    restock_orders.append(order)
+    return order
 
 if __name__ == "__main__":
     import uvicorn

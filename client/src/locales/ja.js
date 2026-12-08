@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -110,6 +111,12 @@ export default {
     totalRevenue: '総収益',
     avgOrderValue: '平均注文額',
     onTimeDelivery: '定時配達',
+    submittedOrders: '送信済み注文',
+    noSubmittedOrders: '送信済みの補充注文はまだありません。',
+    submittedLoadError: '送信済み注文の読み込みに失敗しました',
+    leadTime: 'リードタイム',
+    itemLeadTime: 'リードタイム: {count}日',
+    days: '{count}日',
     itemsCount: '{count}件',
     quantity: '数量',
     table: {
@@ -188,6 +195,40 @@ export default {
     }
   },
 
+  // Restocking
+  restocking: {
+    title: '補充',
+    description: '需要予測の増加分から補充注文を作成します。共通フィルターはこのページには適用されません。',
+    loadError: '需要予測の読み込みに失敗しました',
+    budgetLabel: '補充予算',
+    summary: {
+      budget: '予算',
+      allocated: '割当額',
+      remaining: '残額',
+      leadTime: '予想リードタイム'
+    },
+    recommendations: '推奨注文',
+    table: {
+      include: '対象',
+      item: '品目',
+      growth: '需要増加',
+      quantity: '推奨数量',
+      unitCost: '単価',
+      lineCost: '小計',
+      leadTime: 'リードタイム'
+    },
+    includeItem: '{name}を含める',
+    partial: '一部',
+    days: '{count}日',
+    placeOrder: '注文する',
+    submitting: '送信中...',
+    orderPlaced: '注文 {orderNumber} を送信しました。',
+    alreadyOrdered: '注文済み: {count}',
+    viewOrders: '注文を表示',
+    submitFailed: '注文に失敗しました',
+    empty: '需要が増加している品目はありません。'
+  },
+
   // Filters
   filters: {
     timePeriod: '期間',
@@ -206,7 +247,8 @@ export default {
     backordered: 'バックオーダー',
     inStock: '在庫あり',
     lowStock: '在庫僅少',
-    adequate: '適量'
+    adequate: '適量',
+    submitted: '送信済み'
   },
 
   // Trends
@@ -328,6 +370,13 @@ export default {
 
   // Product Names
   productNames: {
+    'Industrial Widget Type A': '産業用ウィジェット タイプA',
+    'Steel Bearing Assembly': 'スチールベアリングアセンブリ',
+    'High-Temperature Gasket': '耐高温ガスケット',
+    'Electric Motor 5HP': '電動モータ 5HP',
+    'Oil Filter Cartridge': 'オイルフィルターカートリッジ',
+    'Pressure Relief Valve': '圧力逃がし弁',
+    'Logic Controller Board': 'ロジックコントローラ基板',
     'Single Layer PCB Assembly': '単層PCB組立',
     'Dual Layer PCB Assembly': '二層PCB組立',
     'Multi Layer PCB Assembly': '多層PCB組立',

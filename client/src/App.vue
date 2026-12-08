@@ -22,6 +22,9 @@
           <router-link to="/demand" :class="{ active: $route.path === '/demand' }">
             {{ t('nav.demandForecast') }}
           </router-link>
+          <router-link to="/restocking" :class="{ active: $route.path === '/restocking' }">
+            {{ t('nav.restocking') }}
+          </router-link>
           <router-link to="/reports" :class="{ active: $route.path === '/reports' }">
             Reports
           </router-link>
@@ -264,6 +267,27 @@ body {
   right: 0;
   height: 2px;
   background: #2563eb;
+}
+
+/* Tighten the header on narrower desktops so all tabs fit on one row */
+@media (max-width: 1500px) {
+  .nav-container {
+    padding: 0 1rem;
+  }
+
+  .logo h1,
+  .nav-tabs a {
+    white-space: nowrap;
+  }
+
+  .subtitle {
+    display: none;
+  }
+
+  .nav-tabs a {
+    padding: 0.625rem 0.625rem;
+    font-size: 0.875rem;
+  }
 }
 
 .main-content {
